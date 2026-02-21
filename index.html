@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Slither.io Mod Hub</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      cursor: default;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #000a33, #001244, #000a33);
+      background-size: 400% 400%;
+      animation: moveBG 14s ease-in-out infinite;
+      color: #cfe8ff;
+      overflow: hidden;
+    }
+
+    @keyframes moveBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Loading screen */
+    #loader {
+      position: fixed;
+      inset: 0;
+      background: #001022;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 20px;
+      z-index: 9999;
+    }
+
+    #loader-text {
+      font-size: 20px;
+      letter-spacing: 3px;
+      color: #66c2ff;
+      text-transform: uppercase;
+    }
+
+    .loader-bar {
+      width: 220px;
+      height: 4px;
+      background: #001a33;
+      overflow: hidden;
+      border-radius: 999px;
+      box-shadow: 0 0 15px #003b66;
+    }
+
+    .loader-bar-inner {
+      width: 40%;
+      height: 100%;
+      background: linear-gradient(90deg, #00e1ff, #66c2ff, #00e1ff);
+      animation: loadMove 1.2s infinite;
+    }
+
+    @keyframes loadMove {
+      0% { transform: translateX(-120%); }
+      100% { transform: translateX(220%); }
+    }
+
+    /* Main frame */
+    .frame {
+      position: absolute;
+      inset: 30px;
+      border-radius: 18px;
+      border: 1px solid rgba(0, 180, 255, 0.4);
+      box-shadow:
+        0 0 25px rgba(0, 180, 255, 0.35),
+        inset 0 0 25px rgba(0, 60, 120, 0.6);
+      overflow: hidden;
+    }
+
+    #particles {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+
+    .content {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      padding: 40px 60px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: #7fb7ff;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .hud-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 180, 255, 0.5);
+      background: radial-gradient(circle at top, rgba(0, 80, 140, 0.6), rgba(0, 10, 20, 0.9));
+      box-shadow: 0 0 12px rgba(0, 180, 255, 0.5);
+    }
+
+    .center {
+      text-align: left;
+      max-width: 720px;
+    }
+
+    .logo-main {
+      font-size: 32px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: #8fd4ff;
+      margin-bottom: 10px;
+      text-shadow:
+        0 0 12px #00e1ff,
+        0 0 30px #0077ff;
+      animation: logoPulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes logoPulse {
+      0%, 100% { text-shadow: 0 0 10px #00e1ff, 0 0 25px #0077ff; }
+      50% { text-shadow: 0 0 20px #00ffff, 0 0 45px #00aaff; }
+    }
+
+    .logo-sub {
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: #4fa0ff;
+      margin-bottom: 30px;
+    }
+
+    .headline {
+      font-size: 26px;
+      margin-bottom: 10px;
+      color: #e5f3ff;
+    }
+
+    .typewriter {
+      font-size: 16px;
+      color: #9acbff;
+      min-height: 24px;
+      margin-bottom: 24px;
+      text-shadow: 0 0 8px rgba(0, 200, 255, 0.6);
+    }
+
+    .desc {
+      font-size: 14px;
+      color: #7fa7d4;
+      max-width: 520px;
+      line-height: 1.6;
+      margin-bottom: 26px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .btn-primary,
+    .btn-ghost {
+      position: relative;
+      padding: 12px 26px;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 200, 255, 0.8);
+      background: radial-gradient(circle at top, #003b66, #00101f);
+      color: #e5f7ff;
+      box-shadow:
+        0 0 18px rgba(0, 200, 255, 0.7),
+        0 0 40px rgba(0, 80, 160, 0.9);
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    .btn-ghost {
+      background: radial-gradient(circle at top, #001a33, #000814);
+      box-shadow: 0 0 10px rgba(0, 120, 200, 0.6);
+      color: #9fd8ff;
+    }
+
+    .btn-primary:hover,
+    .btn-ghost:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow:
+        0 0 26px rgba(0, 220, 255, 0.9),
+        0 0 55px rgba(0, 120, 220, 1);
+    }
+
+    .hud-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: #5f8fbf;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    /* Copy button */
+    .copy-button {
+      padding: 12px 26px;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      border-radius: 999px;
+      border: 1px solid #00c8ff;
+      background: radial-gradient(circle at top, #003b66, #00101f);
+      color: #e5f7ff;
+      box-shadow: 0 0 18px #00c8ff, 0 0 40px #0080ff;
+      cursor: pointer;
+      transition: 0.2s ease;
+      margin-left: 10px;
+    }
+
+    .copy-button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 26px #00eaff, 0 0 55px #0099ff;
+    }
+
+    /* Mouse trail */
+    .trail-dot {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      pointer-events: none;
+      background: radial-gradient(circle, #00ffff, transparent);
+      opacity: 0.9;
+      transform: translate(-50%, -50%);
+      z-index: 5;
+      animation: trailFade 0.6s linear forwards;
+    }
+
+    @keyframes trailFade {
+      0% { opacity: 0.9; transform: translate(-50%, -50%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(0.2); }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Loading screen -->
+  <div id="loader">
+    <div id="loader-text">Initializing Slither.io mod ui...</div>
+    <div class="loader-bar">
+      <div class="loader-bar-inner"></div>
+    </div>
+  </div>
+
+  <!-- Main frame -->
+  <div class="frame">
+    <canvas id="particles"></canvas>
+
+    <div class="content">
+      <div class="hud-top">
+        <div class="hud-pill">Electric Blue Hacker Core</div>
+        <div>Node: SLITHER-MOD-HUB • Status: ONLINE</div>
+      </div>
+
+      <div class="center">
+        <div class="logo-main">WELCOME TO THE BEST SLITHER IO MODS</div>
+        <div class="logo-sub">custom clients • tweaks • experiments</div>
+
+        <div class="headline">Slither like a glitch in the system.</div>
+        <div id="typewriter" class="typewriter"></div>
+
+        <p class="desc">
+          This hub is your entry point into a custom slither.io experience. Glowing UI, fast access,
+          and a clean launch into the classic arena—no clutter, just pure snake chaos.
+        </p>
+
+        <div class="btn-row">
+          <button class="btn-primary" onclick="window.location.href='https://slither.io';">
+            Launch Slither.io
+          </button>
+
+          <!-- Copy Mod Menu Script button -->
+          <button id="copyConsoleMod" class="copy-button">
+            Copy Mod Menu Script
+          </button>
+
+          <button class="btn-ghost">Mods Coming Soon</button>
+          <button class="btn-ghost">Visual Tweaks</button>
+        </div>
+      </div>
+
+      <div class="hud-bottom">
+        <span>Client: GODZILLATHEPEST • BUILD: 1.0.0</span>
+        <span>Channel: PUBLIC • ACCESS: GRANTED</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Loading screen
+    window.addEventListener("load", () => {
+      setTimeout(() => {
+        const loader = document.getElementById("loader");
+        loader.style.transition = "opacity 0.6s ease";
+        loader.style.opacity = "0";
+        setTimeout(() => loader.remove(), 650);
+      }, 900);
+    });
+
+    // Typewriter
+    const twText = "Routing you into the arena... optimized for chaos, speed, and style.";
+    let twIndex = 0;
+    function typeLoop() {
+      const el = document.getElementById("typewriter");
+      if (twIndex <= twText.length) {
+        el.textContent = twText.slice(0, twIndex);
+        twIndex++;
+        setTimeout(typeLoop, 45);
+      }
+    }
+    setTimeout(typeLoop, 1200);
+
+    // Particles
+    const canvas = document.getElementById("particles");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+    let w, h;
+
+    function resize() {
+      w = canvas.width = canvas.offsetWidth;
+      h = canvas.height = canvas.offsetHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    function createParticles(count) {
+      particles = [];
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 0.4,
+          vy: (Math.random() - 0.5) * 0.4,
+          r: Math.random() * 2 + 1,
+          alpha: Math.random() * 0.6 + 0.2
+        });
+      }
+    }
+
+    createParticles(90);
+
+    function drawParticles() {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "#00e1ff";
+      for (const p of particles) {
+        ctx.globalAlpha = p.alpha;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.x < -10) p.x = w + 10;
+        if (p.x > w + 10) p.x = -10;
+        if (p.y < -10) p.y = h + 10;
+        if (p.y > h + 10) p.y = -10;
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(drawParticles);
+    }
+    drawParticles();
+
+    // Mouse trail
+    window.addEventListener("mousemove", (e) => {
+      const dot = document.createElement("div");
+      dot.className = "trail-dot";
+      dot.style.left = e.clientX + "px";
+      dot.style.top = e.clientY + "px";
+      document.body.appendChild(dot);
+      setTimeout(() => dot.remove(), 600);
+    });
+
+    // FULLSCREEN MOD DASHBOARD INJECTOR SCRIPT
+    const consoleModScript = `
+(function() {
+  // Create dark overlay
+  const overlay = document.createElement("div");
+  overlay.id = "modOverlay";
+  overlay.style = \`
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(2px);
+    z-index: 999998;
+    opacity: 0;
+    transition: opacity .3s ease;
+    pointer-events: none;
+  \`;
+  document.body.appendChild(overlay);
+
+  // Create dashboard container
+  const dash = document.createElement("div");
+  dash.id = "modDashboard";
+  dash.style = \`
+    position: fixed;
+    top: 0;
+    right: -100%;
+    width: 100%;
+    height: 100%;
+    background: #001020;
+    border-left: 2px solid #00c8ff;
+    box-shadow: -5px 0 25px #0080ff;
+    z-index: 999999;
+    transition: right .35s ease;
+    color: #cfe8ff;
+    font-family: Arial, sans-serif;
+  \`;
+  document.body.appendChild(dash);
+
+  // Soft click sound
+  const clickSound = new Audio("data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=");
+  
+  function playClick() {
+    clickSound.currentTime = 0;
+    clickSound.play();
+  }
+
+  // Header
+  dash.innerHTML = \`
+    <div style="padding: 20px; background: #001a33; border-bottom: 1px solid #00c8ff; display: flex; justify-content: space-between; align-items: center;">
+      <div style="font-size: 22px; letter-spacing: 2px; text-transform: uppercase; color: #8fd4ff;">Mod Control Dashboard</div>
+      <button id="closeDash" style="
+        padding: 10px 18px;
+        background: #002244;
+        border: 1px solid #00c8ff;
+        color: #cfe8ff;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+      ">Close</button>
+    </div>
+
+    <div id="tabBar" style="display: flex; gap: 14px; padding: 16px; border-bottom: 1px solid #003b66;">
+      <button class="tabBtn" data-tab="gameplay">Gameplay Hacks</button>
+      <button class="tabBtn" data-tab="visuals">Visual Mods</button>
+      <button class="tabBtn" data-tab="server">Server Tools</button>
+      <button class="tabBtn" data-tab="admin">Admin Panel</button>
+      <button class="tabBtn" data-tab="stats">Stats & Debug</button>
+      <button class="tabBtn" data-tab="extras">Extras</button>
+    </div>
+
+    <div id="tabContent" style="padding: 20px; font-size: 15px;"></div>
+  \`;
+
+  // Tab content
+  const tabs = {
+    gameplay: \`
+      <h2>Gameplay Hacks</h2>
+      <ul>
+        <li>Speed Hack</li>
+        <li>God Mode</li>
+        <li>Infinite Boost</li>
+        <li>Auto-Kill</li>
+        <li>Snake Magnet</li>
+      </ul>
+    \`,
+    visuals: \`
+     
